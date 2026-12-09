@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 m carpet cut plan</title>
+<meta name="claude:search" content="A carpet cut plan for a five-room floor using a 4 metre wide roll. It shows the floor plan drawn to scale with the seams and each piece coloured, then the roll unrolled with every piece placed on it, and a table of drops and lengths. Like an installer's cutting sheet.">
+<style>
+/* VOICE: an installer's cutting sheet, plain and exact
+   IDEA: the roll laid out on the workshop floor beside the room plan
+   PICTURE: plan to scale with pieces coloured, then the 4 m roll with the same colours
+   COLOUR and TYPE: white, ink, prussian + carmine (scientific plate); Literata
+   LAYOUT: result first, plan, roll, table, notes */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--blue:#0b4f8a;--red:#c1121f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:600}
+h2{font-size:22px;margin:32px 0 8px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 4px}
+.kpis b{display:block;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.kpis span{color:var(--mut);font-size:14px}
+.fig{position:relative;width:100%}
+svg{display:block;width:100%;height:auto}
+svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+ul{padding-left:20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div class="band">
+<h1>Job 07-44-51 on a 4 m roll: 25.35 m of carpet, 2 seams</h1>
+<p>Floor after the Room 5 / Room 6 fix (one room, counted once, no wardrobes): five rooms, <b>80.42 m²</b>. Every piece below has at least 19 cm spare across the roll, and all pieces in a room run the same way.</p>
+<div class="kpis">
+ <div><b>25.35 m</b><span>roll length, 4 m wide</span></div>
+ <div><b>101.4 m²</b><span>carpet bought</span></div>
+ <div><b>80.42 m²</b><span>floor covered</span></div>
+ <div><b>2</b><span>seams, both in Room 6</span></div>
+</div>
+
+<h2>The plan, to scale</h2>
+<div class="fig"><svg id="plan"></svg></div>
+<p class="mut">Dashed red lines are the seams. Arrows show which way each piece runs along the roll.</p>
+
+<h2>The roll, unrolled</h2>
+<div class="fig"><svg id="roll"></svg></div>
+<p class="mut">Grey is off-cut. Drop 1 carries three pieces side by side: the hallway along one edge, Room 3 and the Room 6 strip beside it.</p>
+
+<h2>Cutting list</h2>
+<table class="stack"><thead><tr><th>Drop</th><th class="n">Length</th><th>Pieces (along × across)</th><th class="n">Spare across</th></tr></thead><tbody id="tb"></tbody></table>
+
+<h2>Room sizes used</h2>
+<table class="stack"><thead><tr><th>Room</th><th>Size</th><th class="n">Area</th></tr></thead><tbody>
+<tr><td>Room 1</td><td>3.53 × 4.12</td><td class="n">14.54 m²</td></tr>
+<tr><td>Room 2 (hall)</td><td>7.43 × 0.95</td><td class="n">7.06 m²</td></tr>
+<tr><td>Room 3</td><td>2.65 × 3.18</td><td class="n">8.43 m²</td></tr>
+<tr><td>Room 4</td><td>3.25 × 3.15</td><td class="n">10.24 m²</td></tr>
+<tr><td>Room 6 (old 5 + 6)</td><td>6.65 × 3.15 + 7.97 × 1.00 + 4.00 × 2.81</td><td class="n">40.16 m²</td></tr>
+<tr><td><b>Total</b></td><td></td><td class="n"><b>80.42 m²</b></td></tr>
+</tbody></table>
+
+<h2>Read before cutting</h2>
+<ul>
+<li>Worked out by hand from the room outlines the fixed app produced, not by the app's own engine. Set the roll width to 4 m in the app to confirm.</li>
+<li>No trim allowance is included. Add your usual allowance per drop (5 drops, so about +0.5 m at 10 cm each).</li>
+<li>Cheaper but worse: 23.00 m is possible if Room 6's back part (4.00 × 2.81) is laid the other way in drop 1. That puts a piece with the pile turned 90° inside Room 6 and adds a third seam, so it is not recommended.</li>
+<li>For comparison, the app's 3.66 m quote for the same floor was 24.2 m with 10 seams, or 28.1 m with 8 seams.</li>
+</ul>
+</div>
+<script>
+{
+const C={r1:'#0b4f8a',r2:'#c1121f',r3:'#2f7d6d',r4:'#8a5a0b',a:'#5b3f8f',b:'#7a8fb8',c:'#c06a8a'};
+// pieces in plan coords (x0,y0,x1,y1), dir: 'x' or 'y' = direction along the roll
+const P=[
+ {id:'r1',n:'Room 1',r:[18.73,9.91,22.26,14.03],d:'y'},
+ {id:'r2',n:'Hall',r:[11.30,13.08,18.73,14.03],d:'x'},
+ {id:'r3',n:'Room 3',r:[16.08,9.91,18.73,13.09],d:'y'},
+ {id:'r4',n:'Room 4',r:[9.98,9.93,13.23,13.08],d:'x'},
+ {id:'a',n:'6a',r:[3.33,9.93,9.98,13.08],d:'x'},
+ {id:'b',n:'6b',r:[7.30,13.08,11.30,16.89],d:'x'},
+ {id:'c',n:'6c',r:[3.33,13.08,7.30,14.08],d:'x'}];
+const seams=[[3.33,13.08,9.98,13.08],[7.30,13.08,7.30,14.08]];
+const plan=document.getElementById('plan');
+{const x0=3.0,y0=9.6,W=19.6,H=7.6,s=60;plan.setAttribute('viewBox',`0 0 ${W*s} ${H*s}`);
+ const X=v=>(v-x0)*s,Y=v=>(v-y0)*s;let o='';
+ for(const p of P){const[a,b,c,d]=p.r;const cx=X((a+c)/2),cy=Y((b+d)/2);
+  o+=`<rect x="${X(a)}" y="${Y(b)}" width="${(c-a)*s}" height="${(d-b)*s}" fill="${C[p.id]}" fill-opacity=".22" stroke="${C[p.id]}" stroke-width="2"/>`;
+  const L=Math.min(40,(p.d==='x'?(c-a):(d-b))*s*0.3);
+  o+=p.d==='x'?`<path d="M${cx-L} ${cy+14}h${2*L}m-8 -5l8 5-8 5" stroke="${C[p.id]}" fill="none" stroke-width="2"/>`:`<path d="M${cx+24} ${cy-L}v${2*L}m-5 -8l5 8 5-8" stroke="${C[p.id]}" fill="none" stroke-width="2"/>`;
+  o+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-weight="600" font-size="26">${p.n}</text>`;}
+ for(const q of seams)o+=`<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(q[2])}" y2="${Y(q[3])}" stroke="#c1121f" stroke-width="4" stroke-dasharray="10 7"/>`;
+ plan.innerHTML=o;}
+// drops: pieces placed on roll (u = along, v = across), sizes along × across
+const D=[
+ {n:'Drop 1',L:7.43,p:[{id:'r2',u:0,v:0,l:7.43,w:0.95,t:'Hall  7.43 × 0.95'},{id:'r3',u:0,v:0.95,l:3.18,w:2.65,t:'Room 3 3.18 × 2.65'},{id:'c',u:3.18,v:0.95,l:3.97,w:1.00,t:'6c 3.97 × 1.00'}]},
+ {n:'Drop 2',L:6.65,p:[{id:'a',u:0,v:0,l:6.65,w:3.15,t:'6a 6.65 × 3.15'}]},
+ {n:'Drop 3',L:4.12,p:[{id:'r1',u:0,v:0,l:4.12,w:3.53,t:'Room 1 4.12 × 3.53'}]},
+ {n:'Drop 4',L:4.00,p:[{id:'b',u:0,v:0,l:4.00,w:3.81,t:'6b 4.00 × 3.81'}]},
+ {n:'Drop 5',L:3.15,p:[{id:'r4',u:0,v:0,l:3.15,w:3.25,t:'Room 4 3.15 × 3.25'}]}];
+const roll=document.getElementById('roll');
+{const tot=D.reduce((a,d)=>a+d.L,0),s=46,pad=10,W=tot*s+pad*2,H=4*s+56;roll.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let o=`<rect x="${pad}" y="20" width="${tot*s}" height="${4*s}" fill="#8890a0" fill-opacity=".18" stroke="#8890a0"/>`,u0=0;
+ for(const d of D){const x=pad+u0*s;
+  for(const p of d.p)o+=`<rect x="${x+p.u*s}" y="${20+p.v*s}" width="${p.l*s}" height="${p.w*s}" fill="${C[p.id]}" fill-opacity=".35" stroke="${C[p.id]}" stroke-width="1.5"/><text x="${x+p.u*s+6}" y="${20+p.v*s+20}" font-size="17">${p.t.replace(/ [0-9].*/,'')}</text>`;
+  o+=`<line x1="${x}" y1="14" x2="${x}" y2="${26+4*s}" stroke="var(--ink)" stroke-width="2"/><text x="${x+d.L*s/2}" y="${H-6}" text-anchor="middle" font-size="17">${d.n} · ${d.L.toFixed(2)} m</text>`;u0+=d.L;}
+ o+=`<line x1="${pad+tot*s}" y1="14" x2="${pad+tot*s}" y2="${26+4*s}" stroke="var(--ink)" stroke-width="2"/><text x="${pad}" y="14" font-size="15">4.00 m wide</text>`;
+ roll.innerHTML=o;}
+document.getElementById('tb').innerHTML=D.map(d=>{const used=Math.max(...d.p.map(p=>p.v+p.w));return `<tr><td>${d.n}</td><td class="n">${d.L.toFixed(2)} m</td><td>${d.p.map(p=>`<span class="sw" style="background:${C[p.id]}"></span>${p.t}`).join('<br>')}</td><td class="n">${(4-used).toFixed(2)} m</td></tr>`}).join('')+`<tr><td><b>Total</b></td><td class="n"><b>25.35 m</b></td><td>101.4 m² of carpet for 80.42 m² of floor</td><td></td></tr>`;
+}
+</script>
+</body></html>
