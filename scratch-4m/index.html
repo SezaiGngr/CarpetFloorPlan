@@ -1,112 +1,321 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4 m carpet cut plan</title>
-<meta name="claude:search" content="A carpet cut plan for a five-room floor using a 4 metre wide roll. It shows the floor plan drawn to scale with the seams and each piece coloured, then the roll unrolled with every piece placed on it, and a table of drops and lengths. Like an installer's cutting sheet.">
+<title>Carpet join editor</title>
+<meta name="claude:search" content="An editable carpet cut plan. Draw and resize rooms as rectangles, add and drag seams (joins), set the roll width and trim, and the page recalculates the pieces, packs them onto the roll and gives the total length. Like an installer's cutting sheet that you can edit by touch.">
 <style>
-/* VOICE: an installer's cutting sheet, plain and exact
-   IDEA: the roll laid out on the workshop floor beside the room plan
-   PICTURE: plan to scale with pieces coloured, then the 4 m roll with the same colours
-   COLOUR and TYPE: white, ink, prussian + carmine (scientific plate); Literata
-   LAYOUT: result first, plan, roll, table, notes */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--blue:#0b4f8a;--red:#c1121f}
+/* VOICE: an installer's cutting sheet you can work on
+   IDEA: the room plan on the left of the bench, the roll unrolled under it
+   PICTURE: the editable plan itself, then the roll with every piece placed
+   COLOUR and TYPE: white, ink, prussian blue + carmine for joins; Literata
+   LAYOUT: toolbar, plan, selection panel, result figures, roll, cutting list */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--soft:light-dark(#f2f4f7,#181c24);--blue:#0b4f8a;--red:#c1121f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:600}
-h2{font-size:22px;margin:32px 0 8px}
-.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 4px}
-.kpis b{display:block;font-size:clamp(26px,4vw,36px);line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,40px) max(4vw,12px);max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px;font-weight:600}
+h2{font-size:20px;margin:26px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;cursor:pointer}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.warn{color:var(--red)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.f{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+input[type=number],input[type=text]{font:inherit;font-size:16px;width:6.2em;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]{width:11em}
+.sep{width:1px;height:32px;background:var(--line);margin:0 4px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 6px}
+#plan{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;background:var(--soft);border-radius:10px;user-select:none;-webkit-user-select:none}
+#roll{display:block;width:100%;height:auto}
+svg text{font-family:Literata,Georgia,serif;fill:var(--ink)}
+#sel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+#sel .bar{margin:6px 0}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0 4px}
+.kpis b{display:block;font-size:clamp(24px,3.6vw,32px);line-height:1.1;white-space:nowrap}
 .kpis span{color:var(--mut);font-size:14px}
-.fig{position:relative;width:100%}
-svg{display:block;width:100%;height:auto}
-svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
-table{border-collapse:collapse;width:100%;margin-top:8px;font-size:15px}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.bad{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
-.mut{color:var(--mut);font-size:14px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-ul{padding-left:20px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+details{margin-top:22px}summary{cursor:pointer;font-size:18px;min-height:44px;display:flex;align-items:center}
+.msg{color:var(--blue);font-size:14px;min-height:1.4em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.sep{display:none}}
+@media(prefers-reduced-motion:no-preference){#plan .sel{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{stroke-opacity:.45}}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="band">
-<h1>Job 07-44-51 on a 4 m roll: 25.35 m of carpet, 2 seams</h1>
-<p>Floor after the Room 5 / Room 6 fix (one room, counted once, no wardrobes): five rooms, <b>80.42 m²</b>. Every piece below has at least 19 cm spare across the roll, and all pieces in a room run the same way.</p>
-<div class="kpis">
- <div><b>25.35 m</b><span>roll length, 4 m wide</span></div>
- <div><b>101.4 m²</b><span>carpet bought</span></div>
- <div><b>80.42 m²</b><span>floor covered</span></div>
- <div><b>2</b><span>seams, both in Room 6</span></div>
+<h1>Carpet join editor</h1>
+<p class="hint">Job 07-44-51 is loaded (Room 5 and Room 6 merged, no wardrobes). Move and resize rooms, draw joins, and the roll plan updates as you go. Your work is kept in this browser.</p>
+
+<div class="bar" role="toolbar" aria-label="Tools">
+ <button id="mSel" class="on">Move / select</button>
+ <button id="mH">Join ─</button>
+ <button id="mV">Join │</button>
+ <span class="sep"></span>
+ <button id="bUndo">Undo</button><button id="bRedo">Redo</button>
+ <span class="sep"></span>
+ <button id="bAdd">Add room</button>
+ <button id="bAuto">Auto joins (all)</button>
+ <span class="sep"></span>
+ <label class="f">Roll width <input id="iRoll" type="number" step="0.01" min="0.5" inputmode="decimal"> m</label>
+ <label class="f">Trim per piece <input id="iTrim" type="number" step="0.01" min="0" inputmode="decimal"> m</label>
 </div>
+<p class="hint" id="modeHint"></p>
+<svg id="plan" aria-label="Floor plan editor"></svg>
+<div id="sel"></div>
 
-<h2>The plan, to scale</h2>
-<div class="fig"><svg id="plan"></svg></div>
-<p class="mut">Dashed red lines are the seams. Arrows show which way each piece runs along the roll.</p>
-
-<h2>The roll, unrolled</h2>
-<div class="fig"><svg id="roll"></svg></div>
-<p class="mut">Grey is off-cut. Drop 1 carries three pieces side by side: the hallway along one edge, Room 3 and the Room 6 strip beside it.</p>
-
+<div class="kpis" id="kpis"></div>
+<h2>The roll</h2>
+<svg id="roll" aria-label="Pieces on the roll"></svg>
+<p class="hint">Grey is off-cut. Pieces are packed side by side where the width allows; the shortest roll found is shown.</p>
 <h2>Cutting list</h2>
 <table class="stack"><thead><tr><th>Drop</th><th class="n">Length</th><th>Pieces (along × across)</th><th class="n">Spare across</th></tr></thead><tbody id="tb"></tbody></table>
 
-<h2>Room sizes used</h2>
-<table class="stack"><thead><tr><th>Room</th><th>Size</th><th class="n">Area</th></tr></thead><tbody>
-<tr><td>Room 1</td><td>3.53 × 4.12</td><td class="n">14.54 m²</td></tr>
-<tr><td>Room 2 (hall)</td><td>7.43 × 0.95</td><td class="n">7.06 m²</td></tr>
-<tr><td>Room 3</td><td>2.65 × 3.18</td><td class="n">8.43 m²</td></tr>
-<tr><td>Room 4</td><td>3.25 × 3.15</td><td class="n">10.24 m²</td></tr>
-<tr><td>Room 6 (old 5 + 6)</td><td>6.65 × 3.15 + 7.97 × 1.00 + 4.00 × 2.81</td><td class="n">40.16 m²</td></tr>
-<tr><td><b>Total</b></td><td></td><td class="n"><b>80.42 m²</b></td></tr>
-</tbody></table>
-
-<h2>Read before cutting</h2>
-<ul>
-<li>Worked out by hand from the room outlines the fixed app produced, not by the app's own engine. Set the roll width to 4 m in the app to confirm.</li>
-<li>No trim allowance is included. Add your usual allowance per drop (5 drops, so about +0.5 m at 10 cm each).</li>
-<li>Cheaper but worse: 23.00 m is possible if Room 6's back part (4.00 × 2.81) is laid the other way in drop 1. That puts a piece with the pile turned 90° inside Room 6 and adds a third seam, so it is not recommended.</li>
-<li>For comparison, the app's 3.66 m quote for the same floor was 24.2 m with 10 seams, or 28.1 m with 8 seams.</li>
-</ul>
+<details><summary>Save, load, start over</summary>
+ <div class="bar"><button id="bCopy">Copy plan</button><button id="bDl">Download plan</button><button id="bLoad">Load pasted plan</button><button id="bReset" class="warn">Start over with job 07-44-51</button></div>
+ <p class="msg" id="msg"></p>
+ <textarea id="io" spellcheck="false" aria-label="Plan as text"></textarea>
+</details>
+<p class="hint" style="margin-top:20px">Sizes are in metres. Pieces are cut along the roll in the direction shown by each room's arrow. No trim is added unless you set one. Check against the app before you order.</p>
 </div>
 <script>
 {
-const C={r1:'#0b4f8a',r2:'#c1121f',r3:'#2f7d6d',r4:'#8a5a0b',a:'#5b3f8f',b:'#7a8fb8',c:'#c06a8a'};
-// pieces in plan coords (x0,y0,x1,y1), dir: 'x' or 'y' = direction along the roll
-const P=[
- {id:'r1',n:'Room 1',r:[18.73,9.91,22.26,14.03],d:'y'},
- {id:'r2',n:'Hall',r:[11.30,13.08,18.73,14.03],d:'x'},
- {id:'r3',n:'Room 3',r:[16.08,9.91,18.73,13.09],d:'y'},
- {id:'r4',n:'Room 4',r:[9.98,9.93,13.23,13.08],d:'x'},
- {id:'a',n:'6a',r:[3.33,9.93,9.98,13.08],d:'x'},
- {id:'b',n:'6b',r:[7.30,13.08,11.30,16.89],d:'x'},
- {id:'c',n:'6c',r:[3.33,13.08,7.30,14.08],d:'x'}];
-const seams=[[3.33,13.08,9.98,13.08],[7.30,13.08,7.30,14.08]];
-const plan=document.getElementById('plan');
-{const x0=3.0,y0=9.6,W=19.6,H=7.6,s=60;plan.setAttribute('viewBox',`0 0 ${W*s} ${H*s}`);
- const X=v=>(v-x0)*s,Y=v=>(v-y0)*s;let o='';
- for(const p of P){const[a,b,c,d]=p.r;const cx=X((a+c)/2),cy=Y((b+d)/2);
-  o+=`<rect x="${X(a)}" y="${Y(b)}" width="${(c-a)*s}" height="${(d-b)*s}" fill="${C[p.id]}" fill-opacity=".22" stroke="${C[p.id]}" stroke-width="2"/>`;
-  const L=Math.min(40,(p.d==='x'?(c-a):(d-b))*s*0.3);
-  o+=p.d==='x'?`<path d="M${cx-L} ${cy+14}h${2*L}m-8 -5l8 5-8 5" stroke="${C[p.id]}" fill="none" stroke-width="2"/>`:`<path d="M${cx+24} ${cy-L}v${2*L}m-5 -8l5 8 5-8" stroke="${C[p.id]}" fill="none" stroke-width="2"/>`;
-  o+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-weight="600" font-size="26">${p.n}</text>`;}
- for(const q of seams)o+=`<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(q[2])}" y2="${Y(q[3])}" stroke="#c1121f" stroke-width="4" stroke-dasharray="10 7"/>`;
- plan.innerHTML=o;}
-// drops: pieces placed on roll (u = along, v = across), sizes along × across
-const D=[
- {n:'Drop 1',L:7.43,p:[{id:'r2',u:0,v:0,l:7.43,w:0.95,t:'Hall  7.43 × 0.95'},{id:'r3',u:0,v:0.95,l:3.18,w:2.65,t:'Room 3 3.18 × 2.65'},{id:'c',u:3.18,v:0.95,l:3.97,w:1.00,t:'6c 3.97 × 1.00'}]},
- {n:'Drop 2',L:6.65,p:[{id:'a',u:0,v:0,l:6.65,w:3.15,t:'6a 6.65 × 3.15'}]},
- {n:'Drop 3',L:4.12,p:[{id:'r1',u:0,v:0,l:4.12,w:3.53,t:'Room 1 4.12 × 3.53'}]},
- {n:'Drop 4',L:4.00,p:[{id:'b',u:0,v:0,l:4.00,w:3.81,t:'6b 4.00 × 3.81'}]},
- {n:'Drop 5',L:3.15,p:[{id:'r4',u:0,v:0,l:3.15,w:3.25,t:'Room 4 3.15 × 3.25'}]}];
-const roll=document.getElementById('roll');
-{const tot=D.reduce((a,d)=>a+d.L,0),s=46,pad=10,W=tot*s+pad*2,H=4*s+56;roll.setAttribute('viewBox',`0 0 ${W} ${H}`);
- let o=`<rect x="${pad}" y="20" width="${tot*s}" height="${4*s}" fill="#8890a0" fill-opacity=".18" stroke="#8890a0"/>`,u0=0;
- for(const d of D){const x=pad+u0*s;
-  for(const p of d.p)o+=`<rect x="${x+p.u*s}" y="${20+p.v*s}" width="${p.l*s}" height="${p.w*s}" fill="${C[p.id]}" fill-opacity=".35" stroke="${C[p.id]}" stroke-width="1.5"/><text x="${x+p.u*s+6}" y="${20+p.v*s+20}" font-size="17">${p.t.replace(/ [0-9].*/,'')}</text>`;
-  o+=`<line x1="${x}" y1="14" x2="${x}" y2="${26+4*s}" stroke="var(--ink)" stroke-width="2"/><text x="${x+d.L*s/2}" y="${H-6}" text-anchor="middle" font-size="17">${d.n} · ${d.L.toFixed(2)} m</text>`;u0+=d.L;}
- o+=`<line x1="${pad+tot*s}" y1="14" x2="${pad+tot*s}" y2="${26+4*s}" stroke="var(--ink)" stroke-width="2"/><text x="${pad}" y="14" font-size="15">4.00 m wide</text>`;
- roll.innerHTML=o;}
-document.getElementById('tb').innerHTML=D.map(d=>{const used=Math.max(...d.p.map(p=>p.v+p.w));return `<tr><td>${d.n}</td><td class="n">${d.L.toFixed(2)} m</td><td>${d.p.map(p=>`<span class="sw" style="background:${C[p.id]}"></span>${p.t}`).join('<br>')}</td><td class="n">${(4-used).toFixed(2)} m</td></tr>`}).join('')+`<tr><td><b>Total</b></td><td class="n"><b>25.35 m</b></td><td>101.4 m² of carpet for 80.42 m² of floor</td><td></td></tr>`;
+const EPS=1e-6,E=0.002,KEY='carpet-join-editor-v1';
+const JOB={roll:4,trim:0,rooms:[
+ {name:'Room 1',dir:'y',rects:[[18.73,9.91,22.26,14.03]],seams:[]},
+ {name:'Room 2 (hall)',dir:'x',rects:[[11.30,13.08,18.73,14.03]],seams:[]},
+ {name:'Room 3',dir:'y',rects:[[16.08,9.91,18.73,13.09]],seams:[]},
+ {name:'Room 4',dir:'y',rects:[[9.98,9.93,13.23,13.08]],seams:[]},
+ {name:'Room 6',dir:'x',rects:[[3.33,9.93,9.98,13.08],[3.33,13.08,11.30,14.08],[7.30,14.08,11.30,16.89]],seams:[{ax:'h',p:13.08,t:5},{ax:'v',p:7.30,t:13.5}]}]};
+const COL=['#0b4f8a','#c1121f','#2f7d6d','#8a5a0b','#5b3f8f','#b0527a','#3d6e9e','#6d7a1f','#9a4a2a','#4a5a6a'];
+const $=id=>document.getElementById(id);
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const r2=v=>Math.round(v*100)/100;
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(JOB),hist=[],fut=[],mode='sel',sel=null,drag=null,vb=null;
+try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(valid(o))S=o;}}catch(e){}
+
+function valid(o){return o&&typeof o.roll==='number'&&Array.isArray(o.rooms)&&o.rooms.every(r=>r&&Array.isArray(r.rects)&&r.rects.length&&r.rects.every(q=>Array.isArray(q)&&q.length===4&&q.every(Number.isFinite))&&Array.isArray(r.seams))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>120)hist.shift();fut=[]}
+function norm(q){const a=[Math.min(q[0],q[2]),Math.min(q[1],q[3]),Math.max(q[0],q[2]),Math.max(q[1],q[3])];return a.map(r2)}
+
+/* ---------- geometry ---------- */
+const inRoom=(R,x,y)=>R.rects.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
+function segs(R){const out=[];R.seams.forEach((s,i)=>{out[i]=seg(R,s,i,out)});return out}
+function seg(R,s,i,prev){
+ const H=s.ax==='h';const set=new Set();
+ for(const r of R.rects){set.add(H?r[0]:r[1]);set.add(H?r[2]:r[3])}
+ R.seams.forEach((q,j)=>{if(j<i&&prev[j]&&q.ax!==s.ax)set.add(q.p)});
+ const bp=[...set].sort((a,b)=>a-b);
+ const inn=a=>H?(inRoom(R,a,s.p-E)&&inRoom(R,a,s.p+E)):(inRoom(R,s.p-E,a)&&inRoom(R,s.p+E,a));
+ const blk=b=>R.seams.some((q,j)=>j<i&&prev[j]&&q.ax!==s.ax&&Math.abs(q.p-b)<EPS&&prev[j][0]-EPS<=s.p&&s.p<=prev[j][1]+EPS);
+ let t=s.t;if(bp.some(b=>Math.abs(b-t)<EPS))t+=E;
+ let k=-1;for(let n=0;n<bp.length-1;n++)if(bp[n]<t&&t<bp[n+1]){k=n;break}
+ if(k<0||!inn((bp[k]+bp[k+1])/2))return null;
+ let lo=k,hi=k+1;
+ while(lo>0&&!blk(bp[lo])&&inn((bp[lo-1]+bp[lo])/2))lo--;
+ while(hi<bp.length-1&&!blk(bp[hi])&&inn((bp[hi]+bp[hi+1])/2))hi++;
+ return[bp[lo],bp[hi]];
+}
+function regions(R,SG){
+ const xs=new Set(),ys=new Set();
+ for(const r of R.rects){xs.add(r[0]);xs.add(r[2]);ys.add(r[1]);ys.add(r[3])}
+ R.seams.forEach((s,i)=>{if(!SG[i])return;if(s.ax==='v'){xs.add(s.p);ys.add(SG[i][0]);ys.add(SG[i][1])}else{ys.add(s.p);xs.add(SG[i][0]);xs.add(SG[i][1])}});
+ const X=[...xs].sort((a,b)=>a-b),Y=[...ys].sort((a,b)=>a-b),nx=X.length-1,ny=Y.length-1;
+ const ins=[],id=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){ins[j*nx+i]=inRoom(R,(X[i]+X[i+1])/2,(Y[j]+Y[j+1])/2);id[j*nx+i]=-1}
+ const vb=(x,ym)=>R.seams.some((s,k)=>s.ax==='v'&&SG[k]&&Math.abs(s.p-x)<EPS&&SG[k][0]<ym&&ym<SG[k][1]);
+ const hb=(y,xm)=>R.seams.some((s,k)=>s.ax==='h'&&SG[k]&&Math.abs(s.p-y)<EPS&&SG[k][0]<xm&&xm<SG[k][1]);
+ const out=[];
+ for(let c=0;c<nx*ny;c++){if(!ins[c]||id[c]>=0)continue;
+  const g={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,area:0},st=[c];id[c]=out.length;
+  while(st.length){const q=st.pop(),i=q%nx,j=(q-i)/nx;
+   g.x0=Math.min(g.x0,X[i]);g.x1=Math.max(g.x1,X[i+1]);g.y0=Math.min(g.y0,Y[j]);g.y1=Math.max(g.y1,Y[j+1]);g.area+=(X[i+1]-X[i])*(Y[j+1]-Y[j]);
+   const xm=(X[i]+X[i+1])/2,ym=(Y[j]+Y[j+1])/2,nb=[];
+   if(i>0&&!vb(X[i],ym))nb.push(q-1);if(i<nx-1&&!vb(X[i+1],ym))nb.push(q+1);
+   if(j>0&&!hb(Y[j],xm))nb.push(q-nx);if(j<ny-1&&!hb(Y[j+1],xm))nb.push(q+nx);
+   for(const m of nb)if(ins[m]&&id[m]<0){id[m]=out.length;st.push(m)}}
+  out.push(g)}
+ return out;
+}
+function compute(){
+ const W=S.roll,all=[];let floor=0,nSeam=0,lSeam=0;
+ S.rooms.forEach((R,ri)=>{const SG=segs(R);R._sg=SG;
+  SG.forEach(g=>{if(g){nSeam++;lSeam+=g[1]-g[0]}});
+  const rg=regions(R,SG);rg.sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
+  rg.forEach((g,k)=>{floor+=g.area;const w=g.x1-g.x0,h=g.y1-g.y0;const len=R.dir==='x'?w:h,wid=R.dir==='x'?h:w;
+   all.push({ri,g,len:r2(len),wid:r2(wid),area:g.area,ok:wid<=W+EPS,name:R.name+(rg.length>1?' '+String.fromCharCode(97+k):'')})})});
+ return{all,floor,nSeam,lSeam,pk:pack(all.filter(p=>p.ok),W,S.trim||0)};
+}
+function pack(ps,W,trim){
+ let seed=97;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+ const run=ord=>{const D=[];for(const p of ord){const L=p.len+trim;let done=false;
+   for(const d of D){if(L>d.L+EPS)continue;
+    for(const ln of d.lanes){const nw=Math.max(ln.w,p.wid);if(ln.used+L<=d.L+EPS&&d.uw-ln.w+nw<=W+EPS){ln.items.push({p,u:ln.used});ln.used+=L;d.uw+=nw-ln.w;ln.w=nw;done=true;break}}
+    if(done)break;
+    if(d.uw+p.wid<=W+EPS){d.lanes.push({w:p.wid,used:L,items:[{p,u:0}]});d.uw+=p.wid;done=true;break}}
+   if(!done)D.push({L,uw:p.wid,lanes:[{w:p.wid,used:L,items:[{p,u:0}]}]})}
+  return D};
+ const tot=D=>D.reduce((a,d)=>a+d.L,0);
+ const ords=[[...ps].sort((a,b)=>b.len-a.len||b.wid-a.wid),[...ps].sort((a,b)=>b.wid-a.wid),[...ps].sort((a,b)=>b.len*b.wid-a.len*a.wid)];
+ for(let n=0;n<500;n++){const o=[...ps];for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}ords.push(o)}
+ let best=null,bt=1e9;for(const o of ords){const D=run(o),t=tot(D);if(t<bt-EPS||(Math.abs(t-bt)<EPS&&D.length<best.length)){best=D;bt=t}}
+ best.sort((a,b)=>b.L-a.L);return{D:best,total:bt||0};
+}
+
+/* ---------- plan drawing ---------- */
+const plan=$('plan');
+function fitVB(){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const R of S.rooms)for(const r of R.rects){a=Math.min(a,r[0]);b=Math.min(b,r[1]);c=Math.max(c,r[2]);d=Math.max(d,r[3])}
+ if(a>c){a=0;b=0;c=10;d=6}const p=Math.max(c-a,d-b)*0.05+0.4;vb=[a-p,b-p,c-a+2*p,d-b+2*p];plan.setAttribute('viewBox',vb.join(' '))}
+function pxm(){const w=plan.clientWidth||800;return w/vb[2]}
+function draw(C){
+ if(!drag)fitVB();
+ const fs=Math.max(vb[2],vb[3])/48,sw=1.6/pxm(),hr=11/pxm();let o='';
+ S.rooms.forEach((R,ri)=>{const col=COL[ri%COL.length];
+  R.rects.forEach((r,k)=>{const s=sel&&sel.type==='rect'&&sel.ri===ri&&sel.k===k;
+   o+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="${col}" fill-opacity="${s?.32:.18}" stroke="${s?'var(--ink)':col}" stroke-width="${s?sw*2:sw}" ${s?'class="sel"':''}/>`})});
+ C.all.forEach(p=>{const g=p.g,cx=(g.x0+g.x1)/2,cy=(g.y0+g.y1)/2,col=COL[p.ri%COL.length];
+  if(!p.ok)o+=`<rect x="${g.x0}" y="${g.y0}" width="${g.x1-g.x0}" height="${g.y1-g.y0}" fill="none" stroke="#c1121f" stroke-width="${sw*2}" stroke-dasharray="${sw*5} ${sw*3}"/>`;
+  const R=S.rooms[p.ri],L=Math.min((R.dir==='x'?g.x1-g.x0:g.y1-g.y0)*0.25,fs*2.2);
+  o+=R.dir==='x'?`<path d="M${cx-L} ${cy+fs*0.9}h${2*L}m${-fs*.4} ${-fs*.3}l${fs*.4} ${fs*.3}l${-fs*.4} ${fs*.3}" stroke="${col}" fill="none" stroke-width="${sw*1.3}"/>`
+   :`<path d="M${cx+fs*2.6} ${cy-L}v${2*L}m${-fs*.3} ${-fs*.4}l${fs*.3} ${fs*.4}l${fs*.3} ${-fs*.4}" stroke="${col}" fill="none" stroke-width="${sw*1.3}"/>`;
+  o+=`<text x="${cx}" y="${cy-fs*0.2}" text-anchor="middle" font-size="${fs}" font-weight="600">${esc(p.name)}</text><text x="${cx}" y="${cy+fs*0.55}" text-anchor="middle" font-size="${fs*0.78}" ${p.ok?'':'fill="#c1121f"'}>${f2(p.len)} × ${f2(p.wid)}${p.ok?'':' too wide'}</text>`});
+ S.rooms.forEach((R,ri)=>R.seams.forEach((s,k)=>{const g=R._sg&&R._sg[k];const on=sel&&sel.type==='seam'&&sel.ri===ri&&sel.k===k;
+  if(!g){const x=s.ax==='h'?s.t:s.p,y=s.ax==='h'?s.p:s.t;o+=`<circle cx="${x}" cy="${y}" r="${hr*.7}" fill="none" stroke="#c1121f" stroke-width="${sw}"/>`;return}
+  const[x1,y1,x2,y2]=s.ax==='h'?[g[0],s.p,g[1],s.p]:[s.p,g[0],s.p,g[1]];
+  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c1121f" stroke-width="${on?sw*4:sw*2.6}" stroke-dasharray="${sw*6} ${sw*4}" ${on?'class="sel"':''}/>`}));
+ if(sel&&sel.type==='rect'){const r=S.rooms[sel.ri].rects[sel.k];for(const[x,y]of[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]])o+=`<circle cx="${x}" cy="${y}" r="${hr}" fill="var(--bg)" stroke="var(--ink)" stroke-width="${sw*1.5}"/>`;
+  o+=`<text x="${(r[0]+r[2])/2}" y="${r[1]-fs*0.35}" text-anchor="middle" font-size="${fs*0.8}">${f2(r[2]-r[0])}</text><text x="${r[2]+fs*0.35}" y="${(r[1]+r[3])/2}" font-size="${fs*0.8}">${f2(r[3]-r[1])}</text>`}
+ plan.innerHTML=o;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- roll + table + figures ---------- */
+function drawRoll(C){
+ const W=S.roll,D=C.pk.D,tot=C.pk.total||1,s=1000/Math.max(tot,W*2.5),pad=8,H=W*s+48;let o='',u0=0;
+ const Wd=tot*s+pad*2;$('roll').setAttribute('viewBox',`0 0 ${Wd} ${H}`);
+ o+=`<rect x="${pad}" y="20" width="${tot*s}" height="${W*s}" fill="#8890a0" fill-opacity=".18" stroke="#8890a0"/><text x="${pad}" y="14" font-size="13">${f2(W)} m wide</text>`;
+ for(const d of D){const x=pad+u0*s;let v=0;
+  for(const ln of d.lanes){for(const it of ln.items){const p=it.p,col=COL[p.ri%COL.length];
+    o+=`<rect x="${x+it.u*s}" y="${20+v*s}" width="${(p.len+(S.trim||0))*s}" height="${p.wid*s}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1.2"/>`;
+    if(p.wid*s>16&&(p.len*s)>30)o+=`<text x="${x+it.u*s+5}" y="${20+v*s+15}" font-size="13">${esc(p.name)}</text>`}v+=ln.w}
+  o+=`<line x1="${x}" y1="14" x2="${x}" y2="${26+W*s}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(d.L*s>60)o+=`<text x="${x+d.L*s/2}" y="${H-6}" text-anchor="middle" font-size="13">${f2(d.L)} m</text>`;u0+=d.L}
+ o+=`<line x1="${pad+tot*s}" y1="14" x2="${pad+tot*s}" y2="${26+W*s}" stroke="var(--ink)" stroke-width="2"/>`;
+ $('roll').innerHTML=o;
+ const rows=D.map((d,i)=>{const pcs=d.lanes.flatMap(l=>l.items.map(it=>it.p));return `<tr><td>Drop ${i+1}</td><td class="n">${f2(d.L)} m</td><td>${pcs.map(p=>`<span class="sw" style="background:${COL[p.ri%COL.length]}"></span>${esc(p.name)} ${f2(p.len)} × ${f2(p.wid)}`).join('<br>')}</td><td class="n">${f2(W-d.uw)} m</td></tr>`});
+ const bad=C.all.filter(p=>!p.ok);
+ for(const p of bad)rows.push(`<tr><td class="bad">Not placed</td><td></td><td class="bad">${esc(p.name)} ${f2(p.len)} × ${f2(p.wid)} is wider than the roll: add a join</td><td></td></tr>`);
+ rows.push(`<tr><td><b>Total</b></td><td class="n"><b>${f2(C.pk.total)} m</b></td><td>${f2(C.pk.total*W)} m² of carpet for ${f2(C.floor)} m² of floor</td><td></td></tr>`);
+ $('tb').innerHTML=rows.join('');
+ const bought=C.pk.total*W,placed=C.all.filter(p=>p.ok).reduce((a,p)=>a+p.area,0),waste=bought>0?(1-placed/bought)*100:0;
+ $('kpis').innerHTML=`<div><b>${f2(C.pk.total)} m</b><span>roll length, ${f2(W)} m wide</span></div><div><b>${f2(bought)} m²</b><span>carpet bought${bad.length?'':' ('+waste.toFixed(0)+'% off-cut)'}</span></div><div><b>${f2(C.floor)} m²</b><span>floor covered</span></div><div><b>${C.nSeam}</b><span>joins, ${f2(C.lSeam)} m long</span></div>`+(bad.length?`<div class="bad"><b>${bad.length}</b><span class="bad">piece(s) wider than the roll</span></div>`:'');
+}
+
+/* ---------- selection panel ---------- */
+function panel(){
+ const el=$('sel');
+ if(sel&&sel.type==='rect'){const R=S.rooms[sel.ri],r=R.rects[sel.k];
+  el.innerHTML=`<div class="bar"><label class="f">Room <input type="text" id="pName" value="${esc(R.name)}"></label>
+   <span>Pile runs</span><button id="pDx" class="${R.dir==='x'?'on':''}">Across ↔</button><button id="pDy" class="${R.dir==='y'?'on':''}">Up/down ↕</button></div>
+   <div class="bar"><label class="f">Left <input type="number" step="0.01" id="pX" value="${f2(r[0])}"></label><label class="f">Top <input type="number" step="0.01" id="pY" value="${f2(r[1])}"></label>
+   <label class="f">Width <input type="number" step="0.01" min="0.05" id="pW" value="${f2(r[2]-r[0])}"></label><label class="f">Depth <input type="number" step="0.01" min="0.05" id="pH" value="${f2(r[3]-r[1])}"></label></div>
+   <div class="bar"><button id="pAddR">Add rectangle to this room</button><button id="pAutoR">Auto joins</button><button id="pClr">Clear joins</button><button id="pDelR" class="warn">Delete rectangle</button><button id="pDelRoom" class="warn">Delete room</button></div>`;
+  $('pName').onchange=e=>{snap();R.name=e.target.value.trim()||R.name;upd()};
+  $('pDx').onclick=()=>{snap();R.dir='x';upd()};$('pDy').onclick=()=>{snap();R.dir='y';upd()};
+  const num=(id,fn)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v))return panel();snap();fn(v);R.rects[sel.k]=norm(R.rects[sel.k]);upd()}};
+  num('pX',v=>{const w=r[2]-r[0];r[0]=v;r[2]=v+w});num('pY',v=>{const h=r[3]-r[1];r[1]=v;r[3]=v+h});
+  num('pW',v=>{r[2]=r[0]+Math.max(0.05,v)});num('pH',v=>{r[3]=r[1]+Math.max(0.05,v)});
+  $('pAddR').onclick=()=>{snap();R.rects.push(norm([r[2],r[1],r[2]+2,r[1]+2]));sel={type:'rect',ri:sel.ri,k:R.rects.length-1};upd()};
+  $('pAutoR').onclick=()=>{snap();auto(R);upd()};$('pClr').onclick=()=>{snap();R.seams=[];upd()};
+  $('pDelR').onclick=()=>{snap();R.rects.splice(sel.k,1);if(!R.rects.length)S.rooms.splice(sel.ri,1);sel=null;upd()};
+  $('pDelRoom').onclick=()=>{snap();S.rooms.splice(sel.ri,1);sel=null;upd()};
+ }else if(sel&&sel.type==='seam'){const R=S.rooms[sel.ri],s=R.seams[sel.k],g=R._sg&&R._sg[sel.k];
+  el.innerHTML=`<div class="bar"><span>Join in <b>${esc(R.name)}</b>, ${s.ax==='h'?'across':'up/down'}${g?', '+f2(g[1]-g[0])+' m long':' (not inside the room)'}</span>
+   <label class="f">${s.ax==='h'?'Top':'Left'} <input type="number" step="0.01" id="sP" value="${f2(s.p)}"></label>
+   <button id="sNudgeA">− 1 cm</button><button id="sNudgeB">+ 1 cm</button><button id="sDel" class="warn">Delete join</button></div>`;
+  $('sP').onchange=e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v))return panel();snap();s.p=r2(v);upd()};
+  $('sNudgeA').onclick=()=>{snap();s.p=r2(s.p-0.01);upd()};$('sNudgeB').onclick=()=>{snap();s.p=r2(s.p+0.01);upd()};
+  $('sDel').onclick=()=>{snap();R.seams.splice(sel.k,1);sel=null;upd()};
+ }else el.innerHTML=`<p class="hint" style="margin:0">Tap a room to change it, or a red join to move or delete it. Drag a corner to resize.</p>`;
+}
+function auto(R){
+ R.seams=[];const X=R.dir==='x';let a=1e9,b=-1e9;for(const r of R.rects){a=Math.min(a,X?r[1]:r[0]);b=Math.max(b,X?r[3]:r[2])}
+ const span=b-a,n=Math.ceil(span/Math.max(0.1,S.roll-0.05)-EPS);
+ for(let k=1;k<n;k++){const p=r2(a+span*k/n),ed=new Set();for(const r of R.rects){ed.add(X?r[0]:r[1]);ed.add(X?r[2]:r[3])}
+  const bp=[...ed].sort((u,v)=>u-v);
+  for(let i=0;i<bp.length-1;i++){const m=(bp[i]+bp[i+1])/2;const inn=X?(inRoom(R,m,p-E)&&inRoom(R,m,p+E)):(inRoom(R,p-E,m)&&inRoom(R,p+E,m));if(!inn)continue;
+   const sg=segs(R);if(R.seams.some((s,j)=>s.ax===(X?'h':'v')&&Math.abs(s.p-p)<EPS&&sg[j]&&sg[j][0]<m&&m<sg[j][1]))continue;
+   R.seams.push({ax:X?'h':'v',p,t:r2(m)})}}
+}
+
+/* ---------- pointer editing ---------- */
+function pt(e){const m=plan.getScreenCTM();if(!m)return{x:0,y:0};const P=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:P.x,y:P.y}}
+function edges(ax,skip){const out=[];S.rooms.forEach((R,ri)=>R.rects.forEach((r,k)=>{if(skip&&skip.ri===ri&&skip.k===k)return;out.push(ax==='x'?r[0]:r[1],ax==='x'?r[2]:r[3])}));return out}
+function snapTo(v,list,tol){let best=v,d=tol;for(const o of list){const q=Math.abs(o-v);if(q<d){d=q;best=o}}return r2(best)}
+function hitSeam(P,tol){let best=null,bd=tol;S.rooms.forEach((R,ri)=>R.seams.forEach((s,k)=>{const g=R._sg&&R._sg[k];let d;
+  if(g){const along=s.ax==='h'?P.x:P.y,c=Math.max(g[0],Math.min(g[1],along));d=Math.hypot(s.ax==='h'?P.x-c:P.x-s.p,s.ax==='h'?P.y-s.p:P.y-c)}
+  else d=Math.hypot(P.x-(s.ax==='h'?s.t:s.p),P.y-(s.ax==='h'?s.p:s.t));
+  if(d<bd){bd=d;best={ri,k}}}));return best}
+function hitRect(P){for(let ri=S.rooms.length-1;ri>=0;ri--){const R=S.rooms[ri];for(let k=R.rects.length-1;k>=0;k--){const r=R.rects[k];if(P.x>=r[0]&&P.x<=r[2]&&P.y>=r[1]&&P.y<=r[3])return{ri,k}}}return null}
+plan.addEventListener('pointerdown',e=>{
+ const P=pt(e),tol=14/pxm(),st=JSON.stringify(S);
+ if(mode==='h'||mode==='v'){const h=hitRect(P);if(!h)return;const R=S.rooms[h.ri],ax=mode==='h'?'h':'v';
+  const ed=[];R.rects.forEach(r=>ed.push(ax==='h'?r[1]:r[0],ax==='h'?r[3]:r[2]));
+  snap();R.seams.push({ax,p:snapTo(ax==='h'?P.y:P.x,ed,tol*0.6),t:r2(ax==='h'?P.x:P.y)});sel={type:'seam',ri:h.ri,k:R.seams.length-1};
+  drag={kind:'seam',saved:null};plan.setPointerCapture(e.pointerId);upd();return}
+ if(sel&&sel.type==='rect'){const r=S.rooms[sel.ri].rects[sel.k];const cs=[[0,1],[2,1],[2,3],[0,3]];
+  for(let c=0;c<4;c++){if(Math.hypot(P.x-r[cs[c][0]],P.y-r[cs[c][1]])<tol*1.3){drag={kind:'corner',c:cs[c],saved:st};plan.setPointerCapture(e.pointerId);return}}}
+ const hs=hitSeam(P,tol);
+ if(hs){sel={type:'seam',...hs};drag={kind:'seam',saved:st};plan.setPointerCapture(e.pointerId);upd();return}
+ const hr=hitRect(P);
+ if(hr){sel={type:'rect',...hr};const r=S.rooms[hr.ri].rects[hr.k];drag={kind:'move',P0:P,r0:[...r],saved:st};plan.setPointerCapture(e.pointerId);upd();return}
+ sel=null;upd();
+});
+plan.addEventListener('pointermove',e=>{
+ if(!drag)return;const P=pt(e),tol=10/pxm();drag.moved=true;
+ if(drag.kind==='seam'){const R=S.rooms[sel.ri],s=R.seams[sel.k];const ed=[];R.rects.forEach(r=>ed.push(s.ax==='h'?r[1]:r[0],s.ax==='h'?r[3]:r[2]));
+  s.p=snapTo(s.ax==='h'?P.y:P.x,ed,tol);s.t=r2(s.ax==='h'?P.x:P.y)}
+ else if(drag.kind==='move'){const r=S.rooms[sel.ri].rects[sel.k],w=drag.r0[2]-drag.r0[0],h=drag.r0[3]-drag.r0[1];
+  let x=drag.r0[0]+P.x-drag.P0.x,y=drag.r0[1]+P.y-drag.P0.y;const ex=edges('x',sel),ey=edges('y',sel);
+  const sx0=snapTo(x,ex,tol),sx1=snapTo(x+w,ex,tol);x=Math.abs(sx0-x)<=Math.abs(sx1-x-w)?sx0:r2(sx1-w);
+  const sy0=snapTo(y,ey,tol),sy1=snapTo(y+h,ey,tol);y=Math.abs(sy0-y)<=Math.abs(sy1-y-h)?sy0:r2(sy1-h);
+  r[0]=r2(x);r[1]=r2(y);r[2]=r2(x+w);r[3]=r2(y+h)}
+ else if(drag.kind==='corner'){const r=S.rooms[sel.ri].rects[sel.k],[ix,iy]=drag.c;
+  const nx=snapTo(P.x,edges('x',sel),tol),ny=snapTo(P.y,edges('y',sel),tol);
+  if(ix===0)r[0]=Math.min(nx,r[2]-0.05);else r[2]=Math.max(nx,r[0]+0.05);
+  if(iy===1)r[1]=Math.min(ny,r[3]-0.05);else r[3]=Math.max(ny,r[1]+0.05);r.forEach((v,i)=>r[i]=r2(v))}
+ upd(true);
+});
+const end=()=>{if(!drag)return;if(drag.saved&&drag.moved){hist.push(drag.saved);if(hist.length>120)hist.shift();fut=[]}drag=null;upd()};
+plan.addEventListener('pointerup',end);plan.addEventListener('pointercancel',end);
+
+/* ---------- toolbar ---------- */
+const hints={sel:'Move / select: drag a room to move it, drag a corner to resize, drag a red join to slide it.',h:'Join ─: tap inside a room to put an across join there; it runs to the walls or the next join. Drag to slide it.',v:'Join │: tap inside a room to put an up/down join there; it runs to the walls or the next join. Drag to slide it.'};
+function setMode(m){mode=m;$('mSel').classList.toggle('on',m==='sel');$('mH').classList.toggle('on',m==='h');$('mV').classList.toggle('on',m==='v');$('modeHint').textContent=hints[m]}
+$('mSel').onclick=()=>setMode('sel');$('mH').onclick=()=>setMode('h');$('mV').onclick=()=>setMode('v');
+$('bUndo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sel=null;upd()};
+$('bRedo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sel=null;upd()};
+$('bAdd').onclick=()=>{snap();const x=vb?r2(vb[0]+vb[2]/2-1.5):0,y=vb?r2(vb[1]+vb[3]/2-1.5):0;S.rooms.push({name:'Room '+(S.rooms.length+1),dir:'x',rects:[[x,y,r2(x+3),r2(y+3)]],seams:[]});sel={type:'rect',ri:S.rooms.length-1,k:0};setMode('sel');upd()};
+$('bAuto').onclick=()=>{snap();S.rooms.forEach(auto);sel=null;upd()};
+$('iRoll').onchange=e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&v>=0.5){snap();S.roll=r2(v)}upd()};
+$('iTrim').onchange=e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&v>=0){snap();S.trim=r2(v)}upd()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('bRedo'):$('bUndo')).click();return}
+ if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();($('sDel')||$('pDelR'))?.click()}});
+const say=t=>{$('msg').textContent=t};
+$('bCopy').onclick=async()=>{const t=JSON.stringify(S,null,1);$('io').value=t;try{await navigator.clipboard.writeText(t);say('Plan copied. Paste it anywhere to keep it.')}catch(e){$('io').select();say('Copy was blocked here: the plan is selected in the box below, copy it from there.')}};
+$('bDl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const d=new Date();a.download='carpet-plan-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';document.body.appendChild(a);a.click();a.remove();say('Download started (if your browser allows it here; otherwise use Copy plan).')}catch(e){say('Download is not allowed here: use Copy plan.')}};
+$('bLoad').onclick=()=>{try{const o=JSON.parse($('io').value);if(!valid(o))throw 0;snap();S=o;S.rooms.forEach(R=>R.rects=R.rects.map(norm));sel=null;upd();say('Plan loaded.')}catch(e){say('That text is not a plan saved from this page.')}};
+$('bReset').onclick=()=>{snap();S=clone(JOB);sel=null;upd();say('Back to job 07-44-51. Undo brings your plan back.')};
+
+function upd(live){const C=compute();draw(C);if(!live){drawRoll(C);panel();save();$('io').value=JSON.stringify(S,null,1)}
+ else{drawRoll(C)}
+ $('iRoll').value=f2(S.roll);$('iTrim').value=f2(S.trim||0)}
+new ResizeObserver(()=>{if(!drag)draw(compute())}).observe(plan);
+setMode('sel');upd();
 }
 </script>
 </body></html>
